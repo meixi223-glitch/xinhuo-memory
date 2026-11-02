@@ -5,8 +5,8 @@
 
 ## 一、来源与产物
 
-- 源:`/srv/agent-collab/work/xinhuo-oss/src/`(28 个文件:26 个 `.py` + `README.md` + `memory-framework-draft.md`)。
-- 产物:`/srv/agent-collab/work/xinhuo-oss/dist/`。
+- 源:`<server-path>/src/`(28 个文件:26 个 `.py` + `README.md` + `memory-framework-draft.md`)。
+- 产物:`<server-path>/dist/`。
 - 处理后所有 `.py` 均通过 `python3 -m py_compile`(25 个文件)。
 
 ## 二、清除/改写的敏感内容类别
@@ -17,9 +17,9 @@
 - `memory_core.py` docstring 中 "inspired by Aelios/Graphiti/OmniMemory/LMC-5" 去掉自指的 `Aelios`,保留公开项目引用。
 
 ### 2. 真实人名 / 昵称 → 中性示例名
-- `郁美` → `阿岚`(示例 owner);其罗马字 `Yumi` / `Ykumi` / `meixi` → `Alan` / `alan`。
-- `小烬` → `小星`;`沈知烬` → `林小星`;`Xiaojin` → `Xiaoxing`;小写 `xiaojin` → `xinhuo`。
-- 版本标识 `NARRATION_VERSION` `yumi-she-v1` → `alan-she-v1`。
+- `<Owner>` → `阿岚`(示例 owner);其罗马字写法 `<Owner-romaji>` → `Alan` / `alan`。
+- `<Agent>` → `小星`;`<Agent-fullname>` → `林小星`;`<Agent-romaji>` → `Xiaoxing`;小写 `<agent-romaji>` → `xinhuo`。
+- 版本标识 `NARRATION_VERSION` `<owner>-she-v1` → `alan-she-v1`。
 - 叙述归一逻辑(`memory_narration.py`)与相关测试同步改名,保持一致、可编译、可运行。
 - 说明:owner 示例仍保留"女性/她"的人称归一**功能**(这是特性而非隐私),仅名字换成虚构占位。
 - 例外(经确认为作者署名,非泄露):`LICENSE` 与 `README` 的版权行按任务要求保留 `Copyright (c) 2026 Ykumi`。
@@ -41,11 +41,11 @@
 - 推理服务商标识 `siliconflow_independent_judge` → `independent_judge`。
 
 ### 6. 服务器绝对路径 → 可配置路径
-- `/var/lib/aelios-local*` → `./data*`;`/var/lib/reading-nook` → `./data/reading`;`/opt/apps/reading-nook` → `./reading`。
+- `<server-path>`(数据库、归档、阅读数据与阅读应用目录) → `./data*`、`./data/reading`、`./reading`。
 - `daily_schedule.py` 原为硬编码路径,改为读取 `MEMORY_DB` / `MEMORY_ARCHIVE_DIR` 环境变量(默认相对路径)。
 - `affect_core.py` 的 `observe_environment` 默认组件字典曾内联三条真实基础设施路径
-  (`/root/claude-anthropic-bridge/persona-system.mjs`、`/opt/aelios-local/memory_v2.py`、
-  `/root/.config/xiaojin-mcp-servers.json`),已改为空字典 `{}`(由调用方自行传入待监控组件)。
+  (`<server-path>/persona-system.mjs`、`<server-path>/memory_v2.py`、
+  `<server-path>/mcp-servers.json`),已改为空字典 `{}`(由调用方自行传入待监控组件)。
 
 ### 7. 供应商/主模型指向(去品牌化)
 - "the primary Claude bridge" → "the primary model bridge";"Claude credentials" → "primary-model credentials";
@@ -60,7 +60,7 @@
 ## 三、有意排除的文件(未纳入发布包)
 
 - `migrate_worker.py`:一次性私有迁移脚本,深度绑定旧的 Cloudflare Worker 部署
-  (`workers.dev`、`companion-memory`、`/root/xiaojin/proxy.js`、`AELIOS_PROXY_FILE` 等),对开源用户无价值且脱敏风险高。
+  (`workers.dev`、`companion-memory`、`<server-path>/proxy.js`、`AELIOS_PROXY_FILE` 等),对开源用户无价值且脱敏风险高。
 - `test_daily_wake.py`:依赖 `affect_wake` 模块,该模块不在 `src` 快照内,无法在本包运行。
 - `test_reading_memory.py`:依赖 `reading_views` / `reading_mcp` 模块,同样不在 `src` 快照内。
 
@@ -68,7 +68,7 @@
 
 - 编译:`python3 -m py_compile xinhuo/*.py tests/*.py` → 25 个文件全部通过。
 - 残留扫描:对整个 `dist/` 全文检索
-  `郁美|小烬|沈知烬|ykumi|meixi|aelios|wecom|企业微信|doorbell|siliconflow|workers.dev|persona-system|proxy.js|/opt/aelios|/root/|xiaojin`
+  `<Owner>|<Agent>|<Agent-fullname>|<Owner-romaji>|aelios|wecom|企业微信|doorbell|siliconflow|workers.dev|persona-system|proxy.js|<server-path>|<agent-romaji>`
   → 仅 `LICENSE` / `README` 的作者署名 `Ykumi` 命中(有意保留),其余为 0。
 - 硬编码密钥扫描(`sk-…` / `bearer …` / `api_key=…`)→ 0 命中。
 - 测试:`PYTHONPATH=xinhuo python3 -m unittest discover -s tests` → 46 个用例,44 通过。
